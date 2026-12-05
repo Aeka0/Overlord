@@ -91,6 +91,16 @@ for _, selected in ipairs({"mw2019", "mw2022", "mw2023"}) do
         "kf_" .. selected .. "_kill_headshot"}, ","), selected .. " routes all hit locations and lethal outcomes")
     assert(#duck_calls == 6, "every preset refreshes the shared ducking deadline once per feedback")
 end
+reset("mw4")
+victim = entity(1); hit(victim); hit(victim, nil, 10, "helmet"); flush(0)
+victim = entity(2); hit(victim); victim.death(); flush(0)
+victim = entity(3); hit(victim, nil, 10, "head"); victim.death(); flush(0)
+hit(entity(4), nil, 10, "head"); flush(0)
+hit(entity(5)); flush(0)
+hit(entity(6)); flush(0)
+assert(table.concat(sounds, ",") == "kf_mw4_hit_1,kf_mw4_kill,kf_mw4_kill_headshot,kf_mw4_hit_2,kf_mw4_hit_3,kf_mw4_hit_1",
+    "MW4 shares hit variants across body and nonlethal head hits, and plays just the kill cue on lethal hits")
+assert(#duck_calls == #sounds, "MW4 uses existing damage aggregation and ducking")
 reset("mw2019")
 game.scriptcall = function() error("native script unavailable") end
 hit(entity(1)); flush(0)

@@ -266,11 +266,13 @@ unsaved changes and the scroll position of each category. The left sidebar's Sav
 button saves all categories; Reset restores the entire draft's defaults.
 
 Other's Hit / kill audio (`vr_killfeedStyle`) defaults to Modern Warfare (2019).
-Disabled, Black Ops Cold War, Modern Warfare Classic, Modern Warfare II (2022)
-and Modern Warfare III (2023) are also available.
+Disabled, Black Ops Cold War, Modern Warfare Classic, Modern Warfare II (2022),
+Modern Warfare III (2023) and MW4 are also available.
 MW2019 replaces the hit sound with a kill or headshot-kill sound on lethal damage;
 MWII keeps MW2019's hit sound and uses its own kill and headshot-kill recordings.
 MWIII has distinct hit, headshot-hit, kill and headshot-kill recordings.
+MW4 cycles three shared hit recordings for nonlethal body and head hits, with
+separate recordings for kills and headshot kills.
 BOCW cycles its hit variants and layers the kill sound, while Classic uses one
 sound for all hits. Only the local player's damage to living targets is considered,
 and death notifications determine kills. All presets briefly lower combat audio

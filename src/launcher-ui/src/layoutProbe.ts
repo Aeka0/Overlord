@@ -520,7 +520,7 @@ export function inspectNativeComfort() {
   finishFiniteAnimations();
   const feedback = document.getElementById("vr_killfeedStyle") as HTMLSelectElement | null;
   result.feedbackPresets = !!feedback && feedback.value === "mw2019" &&
-    [...feedback.options].map((option) => option.value).join(",") === "off,bocw,mw_classic,mw2019,mw2022,mw2023" &&
+    [...feedback.options].map((option) => option.value).join(",") === "off,bocw,mw_classic,mw2019,mw2022,mw2023,mw4" &&
     [...feedback.options].every((option) => !!option.text && !option.text.startsWith("choice."));
   const subtitle = document.getElementById("vr_subtitles") as HTMLInputElement | null;
   const controls = document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(".setting-row input, .setting-row select");

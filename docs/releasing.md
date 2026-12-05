@@ -39,10 +39,16 @@ input bindings, artwork, loose project scripts, the Khronos OpenXR loader and
 license notices. It excludes PDBs, user settings, logs, original game files and
 raw ZoneTool assets. Retain matching PDBs privately; they can contain local source paths.
 
-The compiled `h2_vr_sounds.ff` bundles the seventeen hit/kill recordings and five
+The compiled `h2_vr_sounds.ff` bundles twenty-two hit/kill recordings and five
 fist-impact recordings, alongside the existing feedback and ducking scripts.
 The feedback set includes two MWII (2022) kill recordings and four MWIII (2023)
 hit/kill recordings; MWII reuses MW2019's hit recording.
+MW4 uses the same five prepared PCM recordings as MWAnyGame/PBZ. They come from
+the COD26 Steam Season 1.5 `ingame_mp` bank (`hit_marker_3d` variants 1–3,
+`mp_kill_alert` and `mp_headshot_alert`). Encode the prepared WAVs as verified
+1024-sample-block FLACs under `loaded_sound/killfeed/` and use the corresponding
+MWIII single-recording alias definitions as templates for the five `kf_mw4_*`
+aliases in `data/zone_source/h2_vr_sounds.csv`.
 Editable aliases and normalized FLAC inputs live in the Git-ignored
 `.local/Sounds/h2_vr_sounds/`; original supplied punch files stay under
 `.local/Sounds/`. Only the compiled sound zone and its manifest are tracked.

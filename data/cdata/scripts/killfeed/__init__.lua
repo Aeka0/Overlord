@@ -4,10 +4,10 @@ local STYLE_MW_CLASSIC = 2
 local STYLE_MW2019 = 3
 local STYLE_MW2022 = 4
 local STYLE_MW2023 = 5
+local STYLE_MW4 = 6
 
 local pending_damage = {}
-local bocw_hit_index = 1
-local bocw_headshot_index = 1
+local hit_variant_indices = {}
 local duck_error_reported = false
 local duck_submission_reported = false
 
@@ -30,7 +30,8 @@ local styles = {
     mw_classic = STYLE_MW_CLASSIC,
     mw2019 = STYLE_MW2019,
     mw2022 = STYLE_MW2022,
-    mw2023 = STYLE_MW2023
+    mw2023 = STYLE_MW2023,
+    mw4 = STYLE_MW4
 }
 
 -- Modern Warfare presets replace hits with kills on lethal damage. MWII shares
@@ -51,6 +52,11 @@ local modern_sounds = {
         hit_headshot = "kf_mw2023_hit_headshot",
         kill = "kf_mw2023_kill",
         kill_headshot = "kf_mw2023_kill_headshot"
+    },
+    [STYLE_MW4] = {
+        hit_variants = "kf_mw4_hit_",
+        kill = "kf_mw4_kill",
+        kill_headshot = "kf_mw4_kill_headshot"
     }
 }
 
@@ -82,16 +88,10 @@ local function is_head_hit(hitloc)
     return hitloc == "head" or hitloc == "helmet"
 end
 
-local function next_bocw_hit()
-    local alias = "kf_bocw_hit_" .. bocw_hit_index
-    bocw_hit_index = (bocw_hit_index % 3) + 1
-    return alias
-end
-
-local function next_bocw_headshot()
-    local alias = "kf_bocw_headshot_" .. bocw_headshot_index
-    bocw_headshot_index = (bocw_headshot_index % 3) + 1
-    return alias
+local function next_hit_variant(prefix)
+    local index = (hit_variant_indices[prefix] or 0) % 3 + 1
+    hit_variant_indices[prefix] = index
+    return prefix .. index
 end
 
 local function trigger_duck()
@@ -118,7 +118,7 @@ local function play_feedback(style, killed, headshot)
     trigger_duck()
 
     if style == STYLE_BOCW then
-        player:playlocalsound(headshot and next_bocw_headshot() or next_bocw_hit())
+        player:playlocalsound(next_hit_variant(headshot and "kf_bocw_headshot_" or "kf_bocw_hit_"))
         if killed then
             player:playlocalsound("kf_bocw_kill")
         end
@@ -129,7 +129,8 @@ local function play_feedback(style, killed, headshot)
         if killed then
             player:playlocalsound(headshot and sounds.kill_headshot or sounds.kill)
         else
-            player:playlocalsound(headshot and sounds.hit_headshot or sounds.hit)
+            local hit = headshot and sounds.hit_headshot or sounds.hit
+            player:playlocalsound(hit or next_hit_variant(sounds.hit_variants))
         end
     end
 end

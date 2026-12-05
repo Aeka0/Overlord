@@ -15,4 +15,9 @@ sound,kf_mw2023_hit
 sound,kf_mw2023_hit_headshot
 sound,kf_mw2023_kill
 sound,kf_mw2023_kill_headshot
+sound,kf_mw4_hit_1
+sound,kf_mw4_hit_2
+sound,kf_mw4_hit_3
+sound,kf_mw4_kill
+sound,kf_mw4_kill_headshot
 sound,vr_fist_hit
