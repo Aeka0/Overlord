@@ -12,6 +12,7 @@
 #include "test_support.hpp"
 #include "game_view_tests.hpp"
 #include "roomscale_origin_tests.hpp"
+#include "roomscale_body_tests.hpp"
 #include "light_view_tests.hpp"
 #include <csetjmp>
 #include "game/structs.hpp"
@@ -2182,6 +2183,9 @@ int main()
 		expect_head_pose_camera_transform();
 		expect_native_game_view();
 		expect_roomscale_turn_origin();
+		expect_roomscale_body_history();
+		expect_roomscale_body_movement();
+		expect_roomscale_body_camera();
 		expect_controller_spatial_frame();
 		expect_optical_projection_remap();
 		expect_bridge_gate_and_views();

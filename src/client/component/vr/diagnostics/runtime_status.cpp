@@ -8,6 +8,7 @@
 #include "../desktop_mirror.hpp"
 #include "../engine_scene_resolution.hpp"
 #include "../head_pose_bridge.hpp"
+#include "../gameplay/roomscale_body.hpp"
 #include "../vr_runtime.hpp"
 #include "component/sound_output_diagnostics.hpp"
 
@@ -422,6 +423,9 @@ namespace vr::diagnostics::detail
 		output << head_status.local_position_units[1] << ',' << head_status.local_position_units[2] << '\n';
 		output << "  roomscale_origin_offset_m=" << head_status.roomscale_offset_meters[0] << ',';
 		output << head_status.roomscale_offset_meters[1] << ',' << head_status.roomscale_offset_meters[2] << '\n';
+		output << "  roomscale_body_walked_units=" << head_status.roomscale_body_units[0] << ',';
+		output << head_status.roomscale_body_units[1] << '\n';
+		output << gameplay::roomscale_body::status();
 		for (std::size_t row{}; row < head_status.local_orientation.size(); ++row)
 		{
 			output << "  local_axis[" << row << "]=" << head_status.local_orientation[row][0] << ',';

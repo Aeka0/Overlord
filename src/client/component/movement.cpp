@@ -8,6 +8,7 @@
 
 #include "gsc/script_extension.hpp"
 #include "vr/gameplay/ads_sprint.hpp"
+#include "vr/gameplay/roomscale_body.hpp"
 
 #include <utils/hook.hpp>
 
@@ -168,6 +169,7 @@ namespace movement
 		std::array<runtime_slot, 8> runtime_slots;
 		std::uint64_t runtime_use_counter{};
 		thread_local bool processing_move{};
+		thread_local int nested_air_moves{};
 
 		class move_scope final
 		{
@@ -1137,12 +1139,17 @@ namespace movement
 
 		void walk_move_stub(game::pmove_t* pm, game::pml_t* pml)
 		{
+			// A jump runs PM_AirMove from inside the native walk move.
+			const auto air_before = nested_air_moves;
 			process_move(pm, pml, true, [&]() { walk_move_hook.invoke<void>(pm, pml); });
+			vr::gameplay::roomscale_body::after_move(pm, pml, true, nested_air_moves != air_before);
 		}
 
 		void air_move_stub(game::pmove_t* pm, game::pml_t* pml)
 		{
+			++nested_air_moves;
 			process_move(pm, pml, false, [&]() { air_move_hook.invoke<void>(pm, pml); });
+			vr::gameplay::roomscale_body::after_move(pm, pml, false);
 		}
 
 		void register_script_api()

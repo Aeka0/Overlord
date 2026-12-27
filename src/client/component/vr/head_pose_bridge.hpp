@@ -61,6 +61,7 @@ namespace vr::head_pose_bridge
 		std::uint64_t game_view_history_misses{};
 		float game_view_yaw_contribution{};
 		vector3 roomscale_offset_meters{}; // Last applied shared world-origin correction.
+		vector3 roomscale_body_units{}; // Camera displacement already walked by the collision body.
 	};
 
 	struct spatial_frame
@@ -149,6 +150,12 @@ namespace vr::head_pose_bridge
 		const float* native_angles = nullptr, const game_view::camera_request& request = {},
 		const game_view::scripted_rotation_reference* rotation_reference = nullptr,
 		body_pose::mode equipment_mode = body_pose::mode::inferred) noexcept;
+	// PMove side of roomscale body following, in horizontal world units. The
+	// request is keyed by command time so prediction replays stay idempotent.
+	// `head_travel_units` is the head's own horizontal travel since the previous command.
+	[[nodiscard]] bool roomscale_body_request(int command_time, std::array<float,2>& remaining_units,
+		float& head_travel_units) noexcept;
+	void roomscale_body_commit(int command_time, std::array<float,2> moved_units) noexcept;
 	[[nodiscard]] bool camera_was_applied() noexcept;
 	[[nodiscard]] status get_status() noexcept;
 }
