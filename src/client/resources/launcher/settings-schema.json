@@ -863,6 +863,22 @@
     "description": "settings.hideHudHint"
   },
   {
+    "name": "vr_adaptiveTriggers",
+    "category": "other",
+    "group": "settings.triggerFeedback",
+    "label": "settings.adaptiveTriggers",
+    "type": "toggle",
+    "description": "settings.adaptiveTriggersHint"
+  },
+  {
+    "name": "vr_adaptiveTriggerStrength",
+    "category": "other",
+    "group": "settings.triggerFeedback",
+    "label": "settings.adaptiveTriggerStrength",
+    "type": "number",
+    "description": "settings.adaptiveTriggerStrengthHint"
+  },
+  {
     "name": "vr_debugViewProbes",
     "category": "debug",
     "group": "settings.debugProbes",

@@ -16,6 +16,7 @@
 #include <csetjmp>
 #include "game/structs.hpp"
 #include "component/vr/gameplay/mounted_turret_policy.hpp"
+#include "adaptive_trigger_tests.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -2183,6 +2184,7 @@ int main()
 		expect_native_game_view();
 		expect_roomscale_turn_origin();
 		expect_controller_spatial_frame();
+		expect_adaptive_trigger_effects();
 		expect_optical_projection_remap();
 		expect_bridge_gate_and_views();
 		expect_explicit_eye_render_config_and_counters();

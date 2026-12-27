@@ -156,6 +156,10 @@ namespace vr::settings
 	inline constexpr boolean_setting ads_sprint{"vr_adsSprint", true};
 	inline constexpr boolean_setting exo_punch{"vr_exoPunch", false};
 	inline constexpr boolean_setting hei_round{"vr_heiRound", false};
+	// PS VR2 Sense only, through the PlayStation VR2 Toolkit driver.
+	inline constexpr boolean_setting adaptive_triggers{"vr_adaptiveTriggers", true};
+	inline constexpr number_setting adaptive_trigger_strength{
+	    "vr_adaptiveTriggerStrength", 1.f, 0.f, 1.f, .05f, .01f};
 	// Standard and Legacy retain independent calibration choices. The initialized
 	// flags let the launcher seed from shared angles once, then retain custom hands.
 	inline constexpr std::array hand_angles_independent{
@@ -184,6 +188,7 @@ namespace vr::settings
 		                              virtual_crosshair,
 		                              exo_punch,
 		                              hei_round,
+		                              adaptive_triggers,
 		                              hand_angles_independent[0], hand_angles_independent[1],
 		                              hand_angles_initialized[0], hand_angles_initialized[1],
 		                              boolean_setting{disable_lens_flare, false},
@@ -280,6 +285,7 @@ namespace vr::settings
 	                                    aim_assist_strength,
 	                                    enemy_melee_damage,
 	                                    grenade_throw_speed,
+	                                    adaptive_trigger_strength,
 	                                    recording_dim,
 	                                    hand_inward,
 	                                    hand_back,

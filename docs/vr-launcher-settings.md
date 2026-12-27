@@ -261,9 +261,14 @@ turning (the third section, directly below VR backend) and visual comfort;
 weapon interaction and throwable speed; **Cheats** contains
 no recoil, health protection, native notarget and ammunition modes, all off by default;
 **Other** contains
-hit / kill audio, live stream preview and Hide all HUD; **Debug** contains optional diagnostic probes. Switching categories keeps
+hit / kill audio, live stream preview, Hide all HUD and PS VR2 trigger feedback; **Debug** contains optional diagnostic probes. Switching categories keeps
 unsaved changes and the scroll position of each category. The left sidebar's Save
 button saves all categories; Reset restores the entire draft's defaults.
+
+Other's Trigger feedback group holds PS VR2 adaptive triggers (`vr_adaptiveTriggers`, on by
+default) and Adaptive trigger strength (`vr_adaptiveTriggerStrength`: displayed as 0–100%,
+default 100%, step 5%). They act only when the PlayStation VR2 Toolkit driver is present;
+see [vr-adaptive-triggers.md](vr-adaptive-triggers.md).
 
 Other's Hit / kill audio (`vr_killfeedStyle`) defaults to Modern Warfare (2019).
 Disabled, Black Ops Cold War, Modern Warfare Classic, Modern Warfare II (2022),

@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "weapon_feedback.hpp"
+#include "adaptive_triggers.hpp"
 #include "vehicles/runtime.hpp"
 #include "break_action_runtime.hpp"
 #include "launcher_runtime.hpp"
@@ -133,6 +134,8 @@ namespace vr::gameplay::weapons::feedback
 					++pulses;
 				};
 				vibrate(e.secondary_definition?1-rear:rear, p.rear_amplitude);
+				if (e.kind == mechanics::effect::shot && !e.vehicle)
+					adaptive_triggers::shot(e.secondary_definition ? 1 - rear : rear, e.at);
 				if (e.kind != mechanics::effect::shot || (e.owner.support != hand::none && owner.support == e.owner.support))
 					vibrate(e.secondary_definition?rear:1-rear, p.off_amplitude);
 				const auto sound = (e.cylinder_definition || e.tube_definition || e.break_definition || e.launcher_definition) ? e.explicit_sound :
