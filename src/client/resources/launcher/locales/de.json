@@ -137,6 +137,8 @@
   "settings.adsComfort": "Visier zum Auge ziehen",
   "settings.adsComfortHint": "Bewegt kompatible Visiere beim beidhändigen Zielen sanft zum Auge. Ausschalten, um die erfasste Waffenposition beizubehalten. Automatisches Zielen über Visier und Zielfernrohrzoom bleiben verfügbar. Standardmäßig an.",
   "settings.aimHint": "Lenkt Schüsse leicht auf sichtbare Gegner nahe der Laufrichtung. 0 schaltet die Hilfe aus; 50 erlaubt 5 Grad, 100 erlaubt 10 Grad.",
+  "settings.virtualCrosshair": "Virtuelles Fadenkreuz",
+  "settings.virtualCrosshairHint": "Zeigt beim Hüftfeuer das Fadenkreuz auf der ersten Fläche in Laufrichtung, maximal 10 m entfernt. Beim Zielen über das Visier wird es ausgeblendet. Die Schussrichtung bleibt unverändert.",
   "settings.aimStrength": "Zielhilfestärke",
   "settings.aimRange": "0 bis 100 · Standard: aus",
   "settings.weaponGripMode": "Waffengriffmodus",

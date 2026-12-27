@@ -137,6 +137,8 @@
   "settings.adsComfort": "조준기를 눈 가까이 당기기",
   "settings.adsComfortHint": "양손으로 조준할 때 지원되는 조준기를 눈 쪽으로 부드럽게 당깁니다. 끄면 추적된 무기 위치를 유지합니다. 자동 ADS와 조준경 확대는 계속 사용할 수 있습니다. 기본값은 켜짐입니다.",
   "settings.aimHint": "총구 방향 근처의 보이는 적을 향해 사격을 약하게 보정합니다. 0은 끄기, 50은 5도, 100은 10도까지 허용합니다.",
+  "settings.virtualCrosshair": "가상 조준선",
+  "settings.virtualCrosshairHint": "지향 사격 시 총구 방향에서 가장 가까운 표면에 최대 10m 거리까지 조준선을 표시합니다. 정조준 시 숨겨지며 사격 방향에는 영향을 주지 않습니다.",
   "settings.aimStrength": "조준 보정 강도",
   "settings.aimRange": "0~100 · 기본값: 끄기",
   "settings.weaponGripMode": "무기 잡기 방식",

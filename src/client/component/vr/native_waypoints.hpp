@@ -1,5 +1,6 @@
 #pragma once
 #include "directional_ui.hpp"
+#include "gameplay/hip_crosshair.hpp"
 #include "narrative_ui.hpp"
 #include <vector>
 #include <functional>
@@ -19,6 +20,7 @@ namespace vr::native_waypoints
 		bool progress{};
 		std::optional<narrative_ui::backdrop> hint_backdrop;
 		bool script_ink{},panel{};
+		gameplay::hip_crosshair::binding crosshair{};
 	};
 	enum class text_owner{none,story,progress,panel};
 	inline bool owns_hint_backdrop(std::span<const group> groups,std::uintptr_t address,std::size_t size) noexcept
@@ -48,6 +50,10 @@ namespace vr::native_waypoints
 	// Exact immutable native command ranges, expired on reuse of their allocator.
 	// No GPU work, asset rebuilding, or command replay in the producer hooks.
 	std::vector<group> for_stream(std::uintptr_t begin, std::uintptr_t end);
+	struct cursor { std::uintptr_t base{}, used{}; };
+	cursor commands() noexcept;
+	// Producer and consumer must belong to this same frontend allocation.
+	bool record(group value, const cursor& before, const cursor& after);
 	// Record commands authored by another world-marker producer through the
 	// same native allocator lifetime and atlas path as ordinary waypoints.
 	// An owned producer may supply frontend font-measured bounds (including

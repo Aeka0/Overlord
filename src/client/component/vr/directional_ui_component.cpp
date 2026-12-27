@@ -66,8 +66,12 @@ namespace vr::directional_ui
 				return true;
 			};
 			if (valid(ink->atlas))
+			{
+				const bool show_crosshair = ink->crosshair.owner.weapon &&
+				    gameplay::hip_crosshair::visible(ink->crosshair, event.views);
 				for (unsigned i = 0; i < ink->count && i < waypoint_capacity; ++i)
 				{
+					if (ink->follows_crosshair[i] && !show_crosshair) continue;
 					const auto& m = ink->markers[i];
 					const vec4 uv{static_cast<float>((i % 4) * tile_width) / atlas_size,
 					              static_cast<float>((i / 4) * tile_height) / atlas_size,
@@ -76,6 +80,7 @@ namespace vr::directional_ui
 					if (add(m, ink->atlas->view.Get(), uv))
 						++waypoints;
 				}
+			}
 			if (valid(ink->warnings))
 			{
 				waypoint canvas{};

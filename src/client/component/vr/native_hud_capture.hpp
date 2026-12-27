@@ -5,6 +5,7 @@
 #include "directional_ui.hpp"
 #include "narrative_ui.hpp"
 #include "gameplay/weapon_identity.hpp"
+#include "gameplay/hip_crosshair.hpp"
 #include "gameplay/weapon_hud_channels.hpp"
 #include "ui_canvas.hpp"
 #include "remote_hud_policy.hpp"
@@ -66,6 +67,8 @@ namespace vr::native_hud_capture
 	{
 		std::shared_ptr<const frame> warnings, atlas;
 		std::array<directional_ui::waypoint, directional_ui::waypoint_capacity> markers{};
+		gameplay::hip_crosshair::binding crosshair{};
+		std::array<bool, directional_ui::waypoint_capacity> follows_crosshair{};
 		unsigned count{};
 	};
 	std::shared_ptr<const indicators> latest_indicators() noexcept;

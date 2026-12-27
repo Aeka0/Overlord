@@ -33,15 +33,17 @@ namespace vr::native_waypoints
 			std::optional<narrative_ui::backdrop> hint_backdrop;
 		};
 		thread_local script_group* script_current{};
-		struct cursor { std::uintptr_t base{}, used{}; };
-		cursor commands() noexcept
-		{
-			const void* allocator{}; cursor out{};
-			if (utils::native_memory::read_bytes(&allocator,reinterpret_cast<void*>(0x150F911A8),sizeof(allocator)))
-				utils::native_memory::read_bytes(&out,allocator,sizeof(out));
-			if (out.base<0x10000 || out.used>0x400000) return {};
-			return out;
-		}
+	}
+	cursor commands() noexcept
+	{
+		const void* allocator{}; cursor out{};
+		if (utils::native_memory::read_bytes(&allocator,reinterpret_cast<void*>(0x150F911A8),sizeof(allocator)))
+			utils::native_memory::read_bytes(&out,allocator,sizeof(out));
+		if (out.base<0x10000 || out.used>0x400000) return {};
+		return out;
+	}
+	namespace
+	{
 		std::uint64_t fingerprint(std::uintptr_t begin, std::uintptr_t end) noexcept
 		{
 			if (end<=begin || end-begin>8192) return 0;
@@ -94,22 +96,25 @@ namespace vr::native_waypoints
 			if (current && result) current->value.marker.clamped=true;
 			return result;
 		}
-		bool record(group g,const cursor& before,const cursor& after)
+	}
+	bool record(group g,const cursor& before,const cursor& after)
+	{
+		if (!ready || !before.base || before.base!=after.base || after.used<=before.used) {++rejected;return false;}
+		g.arena=before.base;g.begin=before.base+before.used;g.end=after.base+after.used;
+		g.hash=fingerprint(g.begin,g.end);g.timestamp=GetTickCount64();
+		if (!g.hash) {++rejected;return false;}
+		const std::lock_guard lock(mutex);
+		group* available{};
+		for (auto& entry:groups)
 		{
-			if (!before.base || before.base!=after.base || after.used<=before.used) {++rejected;return false;}
-			g.arena=before.base;g.begin=before.base+before.used;g.end=after.base+after.used;
-			g.hash=fingerprint(g.begin,g.end);g.timestamp=GetTickCount64();
-			if (!g.hash) {++rejected;return false;}
-			const std::lock_guard lock(mutex);
-			group* available{};
-			for (auto& entry:groups)
-			{
-				if (entry.begin && ((entry.arena==g.arena && entry.begin<g.end && g.begin<entry.end) || g.timestamp-entry.timestamp>250)) entry={};
-				if (!entry.begin && !available) available=&entry;
-			}
-			if (available) {*available=g;++recorded;return true;}
-			++rejected;return false;
+			if (entry.begin && ((entry.arena==g.arena && entry.begin<g.end && g.begin<entry.end) || g.timestamp-entry.timestamp>250)) entry={};
+			if (!entry.begin && !available) available=&entry;
 		}
+		if (available) {*available=g;++recorded;return true;}
+		++rejected;return false;
+	}
+	namespace
+	{
 		void draw_script_text(int client,const char* text,const void* element,const void* parameters,std::size_t key_offset)
 		{
 			std::array<char,128> key{};

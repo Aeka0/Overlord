@@ -137,6 +137,8 @@
   "settings.adsComfort": "近眼瞄具吸附",
   "settings.adsComfortHint": "雙手舉槍瞄準時，讓支援的瞄具平滑靠近眼睛。關閉後保持武器的追蹤位置，自動 ADS 與瞄準鏡放大仍可使用。預設開啟。",
   "settings.aimHint": "將射擊方向輕微引導至槍口附近的可見敵人。0 為關閉輔助；50 對應 5 度，100 對應 10 度。",
+  "settings.virtualCrosshair": "虛擬準星",
+  "settings.virtualCrosshairHint": "腰射時，準星沿槍口方向落在最近的物體表面，最遠顯示在 10 公尺處。舉槍瞄準時隱藏，不改變射擊方向。",
   "settings.aimStrength": "輔助瞄準強度",
   "settings.aimRange": "0 至 100 · 默認關閉",
   "settings.weaponGripMode": "武器握持模式",

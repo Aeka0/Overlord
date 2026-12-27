@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "designator_visual.hpp"
+#include "client_point_trace.hpp"
 #include "weapon_laser.hpp"
 #include "mounted_turret_laser.hpp"
 #include "weapon_interaction.hpp"
@@ -62,8 +63,7 @@ namespace vr::gameplay::weapon_laser
 			designator_visual::surface& surface)
 		{
 			const auto end=add(origin,scale(forward,reach));
-			game::trace_t hit{};game::Bounds point{};unsigned trace_flags{};
-			utils::hook::invoke<void>(0x1403C70D0,&hit,origin.data(),end.data(),&point,skip,mask,&trace_flags);
+			const auto hit=client_point_trace(origin,end,skip,mask);
 			if(hit.startsolid || hit.allsolid || !std::isfinite(hit.fraction) || hit.fraction<0 || hit.fraction>1)return false;
 			const vec normal{hit.normal[0],hit.normal[1],hit.normal[2]};const bool contact=hit.fraction<1;
 			if(contact && (!std::isfinite(length(normal)) || std::abs(length(normal)-1)>.01f))return false;
@@ -325,7 +325,7 @@ namespace vr::gameplay::weapon_laser
 			    trace_mask{255, 255, 255, 255};
 			if (utils::hook_validation::verify_masked_bytes(reinterpret_cast<void*>(0x14037D470),
 			                                                {bytes.data(), mask.data(), bytes.size()}) &&
-			    utils::hook_validation::verify_masked_bytes(reinterpret_cast<void*>(0x1403C70D0),
+			    utils::hook_validation::verify_masked_bytes(reinterpret_cast<void*>(client_point_trace_address),
 			                                                {trace.data(), trace_mask.data(), trace.size()}))
 			{
 				draw_hook.create(0x14037D470, draw);

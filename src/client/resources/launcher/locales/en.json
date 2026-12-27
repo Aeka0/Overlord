@@ -137,6 +137,8 @@
   "settings.adsComfort": "Near-eye sight attraction",
   "settings.adsComfortHint": "Move compatible sights smoothly toward your eye when aiming with both hands. Turn off to keep the tracked weapon position. Automatic ADS and scope zoom remain available. On by default.",
   "settings.aimHint": "Gently guide shots toward visible enemies near your barrel direction. 0 turns assistance off; 50 allows 5 degrees, 100 allows 10 degrees.",
+  "settings.virtualCrosshair": "Virtual crosshair",
+  "settings.virtualCrosshairHint": "Show the weapon’s hip-fire crosshair at the first surface along the barrel, up to 10 m away. It hides when aiming down sights and does not change shot direction.",
   "settings.aimStrength": "Aim assist strength",
   "settings.aimRange": "0 to 100 · Default: off",
   "settings.weaponGripMode": "Weapon grip mode",

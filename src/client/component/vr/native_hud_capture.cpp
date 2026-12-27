@@ -1,6 +1,7 @@
 #include <std_include.hpp>
 #include "texture_extent.hpp"
 #include "gameplay/fixed_sniper.hpp"
+#include "gameplay/hip_crosshair.hpp"
 #include "gameplay/javelin_screen.hpp"
 #include "diagnostics/screen_display.hpp"
 #include "gameplay/notebook_runtime.hpp"
@@ -669,10 +670,14 @@ namespace vr::native_hud_capture
 			}
 			return false;
 		}
-		bool select_indicators(const void* commands, scope& warnings,
+		bool select_indicators(const void* commands, std::span<const native_waypoints::group> groups, scope& warnings,
 			std::array<scope,directional_ui::waypoint_capacity>& markers, indicators& result)
 		{
 			using directional_ui::quad_command;
+			namespace hip = gameplay::hip_crosshair;
+			std::array<native_waypoints::group,2> feedback{};
+			const auto crosshair = std::find_if(groups.begin(), groups.end(),
+			    [](const auto& g) { return g.crosshair.owner.weapon != 0; });
 			const auto begin=reinterpret_cast<std::uintptr_t>(commands);
 			auto cursor=begin;
 			bool terminated{};
@@ -688,18 +693,35 @@ namespace vr::native_hud_capture
 				{
 					if (!utils::native_memory::read_bytes(raw.data(),reinterpret_cast<void*>(cursor),size)) return false;
 					std::array<char,96> storage{};
-					if (directional_ui::warning_material(material_name(raw.data(),storage)))
+					const auto name = material_name(raw.data(),storage);
+					if (directional_ui::warning_material(name))
 					{
 						if (warnings.count==warnings.selected.size()) return false;
 						warnings.selected[warnings.count++]=reinterpret_cast<void*>(cursor);
+					}
+					else if (crosshair != groups.end() && cursor < crosshair->begin && op == 10)
+					{
+						// Only the script pictures already in this dispatch can follow
+						// its reticle. Preserve their own material, tint and lifetime.
+						const int slot = hip::feedback_slot(name);
+						if (slot >= 0)
+						{
+							auto& picture = feedback[slot];
+							picture.begin = cursor;
+							picture.end = cursor + size;
+							picture.marker = crosshair->marker;
+						}
 					}
 				}
 				cursor+=size;
 			}
 			if (!terminated) return false;
-			for (const auto& group:native_waypoints::for_stream(begin,cursor))
+			for (std::size_t i = 0; i < groups.size() + feedback.size(); ++i)
 			{
-				if (group.narrative) continue;
+				const bool is_feedback = i >= groups.size();
+				const auto& group = is_feedback ? feedback[i - groups.size()] : groups[i];
+				if (group.narrative || group.end > cursor ||
+				    (is_feedback && (!result.crosshair.owner.weapon || !group.begin))) continue;
 				if(result.count==markers.size())break;
 				auto& s=markers[result.count];
 				s={}; s.is_marker=true; s.bounds={32768,32768,-32768,-32768};
@@ -736,11 +758,15 @@ namespace vr::native_hud_capture
 				// Owned text producers measure with the live font on the frontend.
 				// Byte-count bounds overestimate full/localized prompts enough to
 				// reject the entire tile. Still validate every command and fingerprint.
+				auto marker = group.marker;
+				if (is_feedback) hip::align_feedback(marker, s.bounds);
 				if (!valid || !s.count || !directional_ui::marker_crop(group.measured_bounds.value_or(s.bounds),s.bounds))
 				{ s={}; ++indicator_rejected; continue; }
-				auto& marker=result.markers[result.count]; marker=group.marker;
+				if (group.crosshair.owner.weapon) result.crosshair = group.crosshair;
+				result.follows_crosshair[result.count] = is_feedback || group.crosshair.owner.weapon != 0;
 				s.native_viewport=marker.viewport;
 				marker.crop={s.bounds.x,s.bounds.y,s.bounds.right,s.bounds.bottom};
+				result.markers[result.count]=marker;
 				s.atlas_x=(result.count%4)*directional_ui::tile_width;
 				s.atlas_y=(result.count/4)*directional_ui::tile_height;
 				++result.count;
@@ -1251,7 +1277,7 @@ namespace vr::native_hud_capture
 				}
 				else damage_publication.reset();
 			});
-			const bool indicators_valid=narrative_enabled && gameplay && select_indicators(commands,warnings,markers,*indicator_result);
+			const bool indicators_valid=narrative_enabled && gameplay && select_indicators(commands,groups,warnings,markers,*indicator_result);
 			if (!indicators_valid) { warnings.count=0; indicator_result->count=0; }
 			else
 			{

@@ -137,6 +137,8 @@
   "settings.adsComfort": "Rapprochement du viseur",
   "settings.adsComfortHint": "Rapproche progressivement les viseurs compatibles de votre œil lorsque vous visez à deux mains. Désactivez pour conserver la position suivie de l’arme. La visée automatique et le zoom restent disponibles. Activé par défaut.",
   "settings.aimHint": "Oriente légèrement les tirs vers les ennemis visibles proches de la direction du canon. 0 désactive l’aide ; 50 autorise 5 degrés, 100 autorise 10 degrés.",
+  "settings.virtualCrosshair": "Réticule virtuel",
+  "settings.virtualCrosshairHint": "Le réticule de tir au jugé apparaît sur la première surface dans l’axe du canon, à 10 m maximum. Il disparaît en visée et ne modifie pas la trajectoire des tirs.",
   "settings.aimStrength": "Intensité de l’aide à la visée",
   "settings.aimRange": "0 à 100 · Désactivée par défaut",
   "settings.weaponGripMode": "Mode de prise de l’arme",

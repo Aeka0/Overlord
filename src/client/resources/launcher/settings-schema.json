@@ -656,6 +656,14 @@
     "description": "settings.adsSprintHint"
   },
   {
+    "name": "vr_virtualCrosshair",
+    "category": "gameplay",
+    "group": "settings.aiming",
+    "label": "settings.virtualCrosshair",
+    "type": "toggle",
+    "description": "settings.virtualCrosshairHint"
+  },
+  {
     "name": "vr_aimAssistStrength",
     "category": "gameplay",
     "group": "settings.aiming",

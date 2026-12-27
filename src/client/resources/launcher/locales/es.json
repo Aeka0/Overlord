@@ -137,6 +137,8 @@
   "settings.adsComfort": "Acercar la mira al ojo",
   "settings.adsComfortHint": "Acerca suavemente las miras compatibles al ojo al apuntar con ambas manos. Desactívalo para conservar la posición rastreada del arma. El apuntado automático con la mira y el zoom siguen disponibles. Activado por defecto.",
   "settings.aimHint": "Dirige suavemente los disparos hacia enemigos visibles cerca de la dirección del cañón. 0 desactiva la ayuda; 50 permite 5 grados y 100 permite 10.",
+  "settings.virtualCrosshair": "Retícula virtual",
+  "settings.virtualCrosshairHint": "Al disparar desde la cadera, muestra la retícula en la primera superficie frente al cañón, hasta 10 m. Se oculta al usar la mira y no cambia la dirección del disparo.",
   "settings.aimStrength": "Intensidad de ayuda al apuntar",
   "settings.aimRange": "0 a 100 · Por defecto: desactivada",
   "settings.weaponGripMode": "Modo de agarre del arma",

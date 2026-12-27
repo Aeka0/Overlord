@@ -1,5 +1,6 @@
 #pragma once
 #include "component/vr/directional_ui.hpp"
+#include "component/vr/gameplay/hip_crosshair.hpp"
 #include <limits>
 
 namespace directional_ui_tests
@@ -7,6 +8,33 @@ namespace directional_ui_tests
 	template<class Check> void run(Check&& check)
 	{
 		using namespace vr::directional_ui;
+		{
+			namespace hip = vr::gameplay::hip_crosshair;
+			struct contact { float fraction; bool startsolid{}, allsolid{}; };
+			contact hit{1.f};
+			vec3 point{};
+			unsigned queries{};
+			const auto trace = [&](vec3 from, vec3 to) {
+				++queries;
+				check(from == vec3{3,4,5} && to == vec3{3,404,5}, "Ten metres from the muzzle at current world scale");
+				return hit;
+			};
+			const auto aim = [&] { return hip::target({3,4,5}, {0,2,0}, 40, trace, point); };
+			check(aim() && point == vec3{3,404,5}, "Clear hip ray ends at ten metres");
+			hit.fraction = .25f;
+			check(aim() && point == vec3{3,104,5}, "Closer contact stops the hip ray");
+			hit.startsolid = true;
+			check(aim() && point == vec3{3,4,5}, "Embedded muzzle keeps the reticle at the bore");
+			hit = {std::numeric_limits<float>::quiet_NaN()};
+			check(!aim() && !hip::target({3,4,5}, {}, 40, trace, point) && queries == 4,
+				"Invalid trace is discarded and an invalid direction never reaches physics");
+			waypoint feedback{};
+			rectangle picture{350,200,450,400};
+			hip::align_feedback(feedback, picture);
+			check(feedback.anchor == std::array<float,2>{400,250} && picture.bottom == 300 &&
+			      hip::feedback_slot("h2_damage_feedback") == 0 && hip::feedback_slot("h2_damage_feedback_headshot") == 1 &&
+			      hip::feedback_slot("hit_direction") < 0, "H2 outgoing feedback uses the upper square only");
+		}
 		rectangle crop{};
 		check(marker_crop({253,100,747,210},crop) && crop.x==249 && crop.right==751,
 			"font-measured full pickup prompt fits atlas with shadow padding");

@@ -183,6 +183,8 @@ namespace vr::gameplay::weapons::underbarrel
 	void collect_interactions(const hand_interaction::frame&)noexcept;
 	void report_interactions()noexcept;
 	presentation current(weapon_identity)noexcept;
+	bool presented_muzzle(const hold& owner, std::uint64_t reference, std::uint64_t sequence,
+	                      hands::anchor& muzzle) noexcept;
 	enum class support_handoff
 	{
 		unchanged,

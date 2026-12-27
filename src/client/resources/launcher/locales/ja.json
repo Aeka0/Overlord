@@ -137,6 +137,8 @@
   "settings.adsComfort": "サイトを目に引き寄せる",
   "settings.adsComfortHint": "両手で構えて照準すると、対応サイトが目に向かって滑らかに近づきます。オフにすると追跡された武器位置を維持します。自動 ADS とスコープ拡大は引き続き利用できます。初期設定はオン。",
   "settings.aimHint": "銃口の向きに近い見えている敵へ、弾道を軽く補正します。0 で無効、50 で最大 5 度、100 で最大 10 度です。",
+  "settings.virtualCrosshair": "仮想クロスヘア",
+  "settings.virtualCrosshairHint": "腰だめ時に銃口の先で最初に当たる面に、最大10 m先まで照準を表示します。サイトを覗くと非表示になり、射撃方向には影響しません。",
   "settings.aimStrength": "エイムアシストの強さ",
   "settings.aimRange": "0～100・初期状態：無効",
   "settings.weaponGripMode": "武器のグリップ方式",

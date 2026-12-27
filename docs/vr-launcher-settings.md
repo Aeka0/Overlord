@@ -415,6 +415,7 @@ and regression tests.
 | Smooth speed | `vr_turnSpeed` | 90 degrees/second | 15 to 360 |
 | Snap angle | `vr_snapAngle` | 30 degrees | 5 to 90 |
 | Near-eye sight attraction (Gameplay > Aiming) | `vr_adsComfort` | true | boolean |
+| Virtual crosshair (Gameplay > Aiming) | `vr_virtualCrosshair` | false | boolean |
 | VR aim assist strength | `vr_aimAssistStrength` | 0 (off) | 0 to 100 |
 | No recoil (Cheats; inverted checkbox) | `vr_recoil` | true (checkbox off) | boolean |
 | Single-hand penalty | `vr_recoilPenalty` | `long` | `all`, `long`, `off` |
@@ -592,6 +593,31 @@ retain their previous behavior. This does not disable unrelated bloom, lighting
 or every possible authored effect. `vr_flare_status` includes `disabled_draws`.
 
 
+
+### Virtual crosshair
+
+Gameplay > Aiming > Virtual crosshair enables H2's native hip-fire reticle.
+It defaults off. The console command `vr_virtualCrosshair 1` enables it and
+`vr_virtualCrosshair 0` disables it. Hide all HUD takes precedence.
+
+Both eyes see the same point along the active muzzle, at the first client
+trace contact or 10 metres away in clear space. The line is straight even
+for launchers. It does not predict projectile drop, aim assist, pellet
+dispersion or whether a shot will clear cover. Changing this option leaves
+firing and damage untouched.
+
+H2 supplies the centre, moving sides, colour and opacity. Native hit and
+headshot pictures follow that point only when the game emits them. The
+reticle disappears during ADS transitions and while the optic is active.
+Only the gun driving H2's HUD gets a reticle. An alternate draw requires a
+matching underbarrel muzzle. Weapons without a native reticle stay clear.
+
+Headset checks should cover near cover versus open space, rapid swings,
+automatic fire, switching weapons, ADS in both directions, underbarrel
+mode and real hit feedback. Offline geometry checks do not establish
+in-game timing or binocular comfort.
+
+### Aim assist
 
 Aim assist strength maps linearly to the maximum angle from the VR barrel:
 `0` disables it, `50` selects within 5 degrees, and `100` selects within 10 degrees

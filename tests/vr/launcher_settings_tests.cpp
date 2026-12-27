@@ -309,6 +309,14 @@ int main(int argc, char** argv)
 			auto selected = initial; selected[killfeed_name] = bad;
 			require(!validate(selected), "Invalid feedback selections cannot be saved");
 		}
+		const auto crosshair = vr::settings::virtual_crosshair.name;
+		require(initial[crosshair] == false, "Virtual crosshair is opt-in");
+		auto hip_fire = initial;
+		hip_fire[crosshair] = true;
+		require(read_values(update_config("", hip_fire)) == hip_fire,
+			"Virtual crosshair saves independently of aim assist and ADS");
+		require(read_values(update_config(update_config("", hip_fire), initial)) == initial,
+			"Restoring defaults disables the virtual crosshair");
 		require(initial[vr::settings::ads_comfort.name] == true,
 			"Near-eye sight attraction retains the existing enabled default");
 		require(initial[vr::settings::ads_sprint.name] == true,

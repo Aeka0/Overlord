@@ -152,6 +152,7 @@ namespace vr::settings
 	inline constexpr boolean_setting subtitles{"vr_subtitles", true};
 	inline constexpr boolean_setting disable_dog_pounce{"vr_disableDogPounce", true};
 	inline constexpr boolean_setting ads_comfort{"vr_adsComfort", true};
+	inline constexpr boolean_setting virtual_crosshair{"vr_virtualCrosshair", false};
 	inline constexpr boolean_setting ads_sprint{"vr_adsSprint", true};
 	inline constexpr boolean_setting exo_punch{"vr_exoPunch", false};
 	inline constexpr boolean_setting hei_round{"vr_heiRound", false};
@@ -180,6 +181,7 @@ namespace vr::settings
 		                              disable_dog_pounce,
 		                              ads_comfort,
 		                              ads_sprint,
+		                              virtual_crosshair,
 		                              exo_punch,
 		                              hei_round,
 		                              hand_angles_independent[0], hand_angles_independent[1],

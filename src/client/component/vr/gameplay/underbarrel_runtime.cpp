@@ -712,6 +712,20 @@ namespace vr::gameplay::weapons::underbarrel
 	}
 	presentation current(weapon_identity id)noexcept
 	{const std::lock_guard lock(publication);const auto* p=views.find(id);return p?*p:presentation{};}
+	bool presented_muzzle(const hold& owner, std::uint64_t reference, std::uint64_t sequence,
+	                      hands::anchor& muzzle) noexcept
+	{
+		const std::lock_guard lock(publication);
+		const auto* part = scenes.find(owner.id());
+		const auto* module = views.find(owner.id());
+		if (!part || !part->gameplay || part->owner.rear_revision != owner.rear_revision ||
+		    part->input.sequence != sequence || part->input.reference_generation != reference ||
+		    !module || !module->active || module->fault || module->reference != reference ||
+		    module->owner.rear_revision != owner.rear_revision || module->ammo.id.type != part->type ||
+		    !part->assembly || module->motion.assembly != part->assembly) return false;
+		muzzle = part->muzzle;
+		return true;
+	}
 	void suspend()noexcept
 	{if(!scheduler::is_executing(scheduler::pipeline::server))return;for(auto& e:records.entries())if(e.id)interrupt(e.value);}
 	bool prepare_carry_release(const hold& owner,
