@@ -3,6 +3,7 @@
 #include "head_pose_bridge.hpp"
 #include "camera_rig.hpp"
 #include "roomscale_origin.hpp"
+#include "roomscale_body.hpp"
 #include "game_view.hpp"
 #include "remote_view.hpp"
 #include "continuous_view_angles.hpp"
@@ -47,6 +48,9 @@ namespace vr::head_pose_bridge
 		game_view::state game_view_state;
 		game_view::camera_rig scripted_camera;
 		game_view::roomscale_origin roomscale;
+		game_view::roomscale_body roomscale_body;
+		std::chrono::steady_clock::time_point roomscale_body_target_at{};
+		game_view::roomscale_body::vec2 roomscale_body_consumed_units{};
 		game_view::continuous_angles absolute_angles, local_angles;
 		game_view::horizontal_heading local_heading;
 		std::uint64_t game_view_applications{};
@@ -448,6 +452,7 @@ namespace vr::head_pose_bridge
 		pose_sampled_at = {};
 		game_view_state = {};remote_view_state={};
 		roomscale.reset();
+		roomscale_body.reset();roomscale_body_consumed_units={};
 		roomscale_offset_meters = {};
 		scripted_camera = {};
 		absolute_angles = local_angles = {};
@@ -494,6 +499,7 @@ namespace vr::head_pose_bridge
 		head_filter.reset();tracking_correction={};head_stabilized=false;
 		game_view_state={};remote_view_state={};scripted_camera={};camera_frame_available=false;camera_applied=false;
 		roomscale.reset();
+		roomscale_body.reset();roomscale_body_consumed_units={};
 		roomscale_offset_meters = {};
 		body_estimator.reset();
 	}
@@ -540,6 +546,11 @@ namespace vr::head_pose_bridge
 		const std::lock_guard lock(state_mutex);
 		game_view_state.record(command_time, packed_pitch, tracked);
 		roomscale.record(command_time);
+		// A stale render target must not keep walking the body after tracking or
+		// ordinary camera ownership stopped.
+		if (std::chrono::steady_clock::now() - roomscale_body_target_at > std::chrono::milliseconds(150))
+			roomscale_body.clear_target();
+		roomscale_body.record(command_time);
 		remote_view_state.record(command_time);
 		if (tracked) scripted_camera.record(command_time);
 	}
@@ -615,7 +626,7 @@ namespace vr::head_pose_bridge
 		vector3 turn_offset_meters{};
 		const bool ordinary = request.policy == game_view::camera_profiles::gameplay &&
 			!request.epoch && !request.position_epoch && !request.entry_epoch;
-		if (!ordinary) roomscale.reset();
+		if (!ordinary) {roomscale.reset();roomscale_body.reset();}
 		else if (!roomscale.offset(command_time, recenter_count, base_yaw_axis, head_meters, turn_offset_meters,command_resolved))
 		{
 			camera_applied = false;camera_frame_available = false;
@@ -626,6 +637,18 @@ namespace vr::head_pose_bridge
 		for (unsigned i=0;i<3;++i) composed_origin[i]+=turn_offset_meters[i]*world_scale;
 		for(unsigned world_axis=0;world_axis<3;++world_axis)for(unsigned i=0;i<3;++i)
 			composed_origin[world_axis]+=head_offset[i]*base_yaw_axis[i][world_axis];
+		// The native origin already contains whatever the collision body walked
+		// toward the head. Publish the full displacement as the next target and
+		// remove the walked part so the rendered head does not move twice.
+		game_view::roomscale_body::vec2 body_consumed{};
+		if (ordinary)
+		{
+			roomscale_body.reference(recenter_count);
+			roomscale_body.set_target({composed_origin[0]-original_origin[0],composed_origin[1]-original_origin[1]});
+			roomscale_body_target_at=std::chrono::steady_clock::now();
+			body_consumed=roomscale_body.consumed(command_time);
+			composed_origin[0]-=body_consumed[0];composed_origin[1]-=body_consumed[1];
+		}
 		const auto& composed_axis=composed.axis;
 		if (!finite_vector(composed_origin) || !valid_rotation(composed_axis))
 		{
@@ -660,6 +683,7 @@ namespace vr::head_pose_bridge
 		}
 		camera_applied = true;
 		roomscale_offset_meters = turn_offset_meters;
+		roomscale_body_consumed_units = body_consumed;
 		if(!composed.spatial){camera_frame_available=false;++camera_applications;return true;}
 		// Translate the tracking frame as a whole: hands retain 1:1 motion relative
 		// to the head instead of drifting away from a scaled cinematic camera.
@@ -667,6 +691,7 @@ namespace vr::head_pose_bridge
 		for (unsigned i=0;i<3;++i) tracking_origin[i]+=turn_offset_meters[i]*world_scale;
 		for(unsigned coordinate=0;coordinate<3;++coordinate)for(unsigned i=0;i<3;++i)
 			tracking_origin[coordinate]+=(head_offset[i]-local_position_units[i])*base_yaw_axis[i][coordinate];
+		tracking_origin[0]-=body_consumed[0];tracking_origin[1]-=body_consumed[1];
 		camera_frame = {reference_pose, tracking_origin, base_yaw_axis, world_scale, recenter_count,
 			std::chrono::steady_clock::now()};
 		camera_frame.head_position = composed_origin;
@@ -692,6 +717,19 @@ namespace vr::head_pose_bridge
 		camera_frame_available = true;
 		++camera_applications;
 		return true;
+	}
+
+	bool roomscale_body_request(const int command_time, std::array<float,2>& remaining_units, float& head_travel_units) noexcept
+	{
+		const std::lock_guard lock(state_mutex);
+		return target_matched && enabled && pose_available && !recenter_pending &&
+			roomscale_body.request(command_time, remaining_units, head_travel_units);
+	}
+
+	void roomscale_body_commit(const int command_time, const std::array<float,2> moved_units) noexcept
+	{
+		const std::lock_guard lock(state_mutex);
+		roomscale_body.commit(command_time, moved_units);
 	}
 
 	bool camera_was_applied() noexcept
@@ -793,6 +831,7 @@ namespace vr::head_pose_bridge
 			game_view_history_misses,
 			game_view_yaw_contribution,
 			roomscale_offset_meters,
+			{roomscale_body_consumed_units[0],roomscale_body_consumed_units[1],0},
 		};
 	}
 }

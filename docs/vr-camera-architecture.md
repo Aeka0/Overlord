@@ -53,11 +53,30 @@ each eye then applies its own eye offset and projection.
 Ordinary gameplay uses `roomscale_origin.hpp` to turn about the current tracked
 head instead of the recenter point. It observes the native accepted yaw after
 removing that command's HMD contribution, then compensates the shared world
-origin used by the camera, hands and body equipment. Native movement and collision
-remain unchanged. A bounded command-time history prevents repeated passes or
+origin used by the camera, hands and body equipment. Native stick movement is
+unchanged. A bounded command-time history prevents repeated passes or
 older prediction frames from integrating a turn again. Recenter and load reset
 clear the correction; scripted, vehicle and fixed-optic cameras retain their own
 origin policies. `vr_status` reports the applied `roomscale_origin_offset_m`.
+
+Physical translation and turn compensation both displace the camera from the
+native player origin, so `roomscale_body.hpp` keeps the collision body under
+the head. Each ordinary camera publishes its horizontal displacement as a
+target; the next command's `PM_WalkMove` walks the body toward it through
+`gameplay/roomscale_body_move.hpp`, which slides along walls, climbs steps and
+refuses to leave the ground, so leaning over cover or a ledge moves only the
+head. The camera and tracking origin subtract the distance the body accepted
+for the rendered command time, leaving the rendered view unchanged. Results are
+keyed by command time so prediction replays do not integrate twice. Each
+command may spend only the head's own travel since the previous command plus a
+settle rate (fast while the stick is idle, slow while it is in use), so a head
+position that is unreachable past a wall or ledge never holds the body against
+stick movement. The command that starts a jump and any upward motion are left
+to the engine, and a destination the collision system reports as solid is
+rejected. Recenter,
+load and non-ordinary cameras clear the history. `vr_roomscaleBody 0` disables
+the body movement; `vr_status` reports `roomscale_body_walked_units` and the
+mover's request, move, blocked and airborne counts.
 
 Command and rendering paths use the same `camera_request_for` selection. Fixed
 thermal optics take priority over mounted weapon views, which take priority over
