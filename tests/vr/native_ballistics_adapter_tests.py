@@ -5,7 +5,9 @@ import os
 import subprocess
 
 root = Path(__file__).resolve().parents[2]
-source = (root / 'src/client/component/vr/gameplay/native_ballistics.cpp').read_text(encoding='utf-8')
+gameplay = root / 'src/client/component/vr/gameplay'
+source = (gameplay / 'native_ballistics.cpp').read_text(encoding='utf-8')
+launcher = (gameplay / 'native_launcher_fire.cpp').read_text(encoding='utf-8')
 # Keep the actual overloads and complete transaction, replacing only engine endpoints.
 body = source[source.index('\tresult fire_owned('):]
 out = root / 'build/native-ballistics-adapter-tests'
@@ -13,6 +15,8 @@ out.mkdir(parents=True, exist_ok=True)
 harness = r'''
 #include "component/vr/gameplay/native_ballistics.hpp"
 #include "component/vr/gameplay/muzzle_clearance.hpp"
+#include "component/vr/gameplay/native_tracer.hpp"
+#include <algorithm>
 #include <gsl/gsl>
 #include <cassert>
 #include <cstring>
@@ -20,6 +24,7 @@ harness = r'''
 #include <iostream>
 #include <map>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 using namespace vr::gameplay::weapons;
@@ -27,7 +32,8 @@ namespace vr::gameplay::weapons::hei_round {
 struct shot_scope { explicit shot_scope(weapon_identity) {} void complete() {} };
 }
 namespace fixture {
-int grenade_mode=0;
+bool grenade_requested=false, registered=true;
+std::string_view launcher_name="m203_m4";
 bool grenade_prepare=true;
 bool enabled=true, allowed=true, server=true, blocked=false, commit_ok=true, settle_ok=true, sustain=false;
 std::uint64_t epoch=1;
@@ -42,6 +48,20 @@ bool invalid_name=false;
 }
 namespace game {
 union Weapon { struct { unsigned index:8, rest:24; } fields; unsigned data; };
+constexpr int WEAPTYPE_PROJECTILE=3, ASSET_TYPE_WEAPON=1;
+struct WeaponDef {
+    int weapType=WEAPTYPE_PROJECTILE, weapClass=6, clipSize=1;
+    bool projectileModel=true, projImpactExplode=true;
+    int projectileSpeed=2800;
+} launcher;
+int CG_GetGameTime(int) { return 1000; }
+bool DB_XAssetExists(int,const char* name) { return fixture::launcher_name==name; }
+bool DB_IsXAssetDefault(int,const char*) { return false; }
+Weapon G_GetWeaponForName(const char* name) {
+    assert(fixture::launcher_name==name);
+    fixture::registered=true;
+    Weapon weapon{}; weapon.data=42; return weapon;
+}
 struct playerState_s { int commandTime=1000, e_flags=0; float origin[3]{}, viewHeightCurrent=0; } player;
 using gclient_s=playerState_s;
 struct gentity_s { struct { unsigned short entityNum=0; } s; gclient_s* client=&player; } g_entities[1];
@@ -103,9 +123,30 @@ template<class Result,class... Args> Result invoke(std::uintptr_t address,Args..
     }
 }
 }
+namespace vr::gameplay::weapons::native_weapon_read {
+constexpr unsigned token_limit=512;
+struct entry {
+    const game::WeaponDef* definition{};
+    std::string_view name;
+    explicit operator bool() const { return definition && !name.empty(); }
+};
+entry get(unsigned token) {
+    if(token==42 && fixture::registered) return {&game::launcher,fixture::launcher_name};
+    return {};
+}
+}
+namespace utils::hook_validation {
+struct pattern { const std::uint8_t *bytes,*mask; std::size_t size; };
+bool verify_masked_bytes(void*,pattern) { return true; }
+}
+'''
+# Exercise the same registered and resident-only lookup used before ammunition debit.
+harness += launcher[launcher.index('namespace vr::'):launcher.index('\tbool prepare(')] + '}\n'
+harness += r'''
 namespace vr::gameplay::weapons::hei_round {
 unsigned projectile_definition(unsigned,bool& requested) noexcept {
-    requested=fixture::grenade_mode!=0; return fixture::grenade_mode==2 ? 42u : 0u;
+    requested=fixture::grenade_requested;
+    return requested ? native_launcher_fire::resident_grenade() : 0u;
 }
 void projectile_fired(game::gentity_s*) noexcept {}
 }
@@ -142,7 +183,8 @@ void reset() {
     events.clear(); names.clear(); bullets.clear(); clips.clear(); projected={}; definitions.fill(&game::player);
     enabled=allowed=server=commit_ok=settle_ok=true; blocked=sustain=invalid_name=false;
     on_notify={}; on_settle={}; epoch=1; game::player={}; game::g_entities[0].client=&game::player;
-    grenade_mode=0;grenade_prepare=true;
+    native_launcher_fire::reset();
+    grenade_requested=false; grenade_prepare=registered=true; launcher_name="m203_m4"; game::launcher={};
     for(auto id:{first,second,duplicate,wide})clips[id.generation]={true,id.weapon,5,30,0,0,id.generation};
 }
 int main() {
@@ -191,17 +233,28 @@ int main() {
         assert(names.size()==1 && bullets.empty() && clips[1].loaded==4);
     }
     reset(); result=fire(); assert(result.status==outcome::emitted); // Guard released after rejected/lost contexts.
-    reset(); grenade_mode=2;result=fire();
+    reset(); grenade_requested=true;result=fire();
     assert(result.status==outcome::emitted && result.notified && result.after.loaded==4 && bullets.empty());
     assert((events==std::vector<std::string>{"debit","settle","notify","grenade"}));
     assert(names==std::vector<std::string>{"weapon_25_silencer"} && clips[2].loaded==5);
-    reset();grenade_mode=1;result=fire();
+    // Gulag has no base launcher definition. Each variant must work on its own.
+    for(auto name:{"m203_m4_reflex_arctic","m203_m4_acog","gl_ak47_arctic","gl_ak47_woodland"})
+        for(bool already_registered:{false,true}) {
+            reset(); grenade_requested=true; registered=already_registered; launcher_name=name;
+            result=fire();
+            assert(result.status==outcome::emitted && result.after.loaded==4 && bullets.empty());
+            assert((events==std::vector<std::string>{"debit","settle","notify","grenade"}));
+            assert(native_launcher_fire::resident_grenade()==42); // Cached lookup in the same tick.
+        }
+    reset(); grenade_requested=true; launcher_name="m203_m4_unknown"; result=fire();
     assert(result.status==outcome::unsupported_weapon && !result.notified && clips[1].loaded==5 && events.empty());
-    reset();grenade_mode=2;grenade_prepare=false;result=fire();
+    reset(); grenade_requested=true; launcher_name="gl_ak47_arctic"; game::launcher.projImpactExplode=false; result=fire();
+    assert(result.status==outcome::unsupported_weapon && clips[1].loaded==5 && events.empty());
+    reset();grenade_requested=true;grenade_prepare=false;result=fire();
     assert(!result.notified && clips[1].loaded==5 && events.empty());
-    reset();grenade_mode=2;sustain=true;result=fire();
+    reset();grenade_requested=true;launcher_name="m203_m4_reflex_arctic";sustain=true;result=fire();
     assert(result.status==outcome::emitted && clips[1].loaded==5 && bullets.empty() && events.back()=="grenade");
-    reset();grenade_mode=2;on_notify=[]{++epoch;};result=fire();
+    reset();grenade_requested=true;on_notify=[]{++epoch;};result=fire();
     assert(result.status==outcome::context_changed && result.notified && events.back()=="notify");
     std::cout << "Production fire_owned: PASS (order, actual weapon, same-tick instances, rejected shots, reentry, lifecycle)\n";
 }

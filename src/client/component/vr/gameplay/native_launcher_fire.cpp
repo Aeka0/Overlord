@@ -15,7 +15,10 @@ namespace vr::gameplay::weapons::native_launcher_fire
 		unsigned cached{};
 		std::uint64_t epoch{};
 		int checked{-1000};
-		constexpr std::array names{"m203_m4", "m203_m16", "scar_h_m203", "gl_masada", "gl_ak47", "m203"};
+		constexpr std::array names{
+			"m203_m4", "m203_m16", "scar_h_m203", "gl_masada", "gl_ak47", "m203",
+			// Gulag supplies only these variants. Keep the original names first.
+			"m203_m4_reflex_arctic", "m203_m4_acog", "gl_ak47_arctic", "gl_ak47_woodland"};
 		template <std::size_t N> bool match(std::uintptr_t at, const std::uint8_t (&bytes)[N])
 		{
 			std::array<std::uint8_t, N> mask{};
